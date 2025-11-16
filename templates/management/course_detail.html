@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Course Details - School Management{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h1><i class="bi bi-book"></i> {{ course.code }} - {{ course.name }}</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Course Information</div>
+            <div class="card-body">
+                <dl>
+                    <dt class="text-muted">Code</dt>
+                    <dd>{{ course.code }}</dd>
+                    <dt class="text-muted">Teacher</dt>
+                    <dd>{{ course.teacher }}</dd>
+                    <dt class="text-muted">Credits</dt>
+                    <dd>{{ course.credits }}</dd>
+                    <dt class="text-muted">Max Students</dt>
+                    <dd>{{ course.max_students }}</dd>
+                    <dt class="text-muted">Enrolled</dt>
+                    <dd>{{ students.count }}/{{ course.max_students }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Description</div>
+            <div class="card-body">
+                {{ course.description }}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">Enrolled Students ({{ students.count }})</div>
+            <div class="card-body">
+                {% if students %}
+                    <ul class="list-group">
+                        {% for student in students %}
+                            <li class="list-group-item">
+                                <strong>{{ student.roll_number }}</strong> - {{ student.user.first_name }} {{ student.user.last_name }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">No students enrolled</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">Exams ({{ exams.count }})</div>
+            <div class="card-body">
+                {% if exams %}
+                    <table class="table table-sm">
+                        <thead>
+                            <tr><th>Type</th><th>Date</th><th>Max Marks</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for exam in exams %}
+                                <tr>
+                                    <td>{{ exam.get_exam_type_display }}</td>
+                                    <td>{{ exam.exam_date }}</td>
+                                    <td>{{ exam.max_marks }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted">No exams scheduled</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - School Management{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h1><i class="bi bi-speedometer2"></i> Student Dashboard</h1>
+    <p>Welcome, {{ user.first_name }}!</p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="stat-card primary">
+        <i class="bi bi-book" style="font-size: 2.5rem; color: #667eea;"></i>
+        <h3>{{ courses.count }}</h3>
+        <p>Enrolled Courses</p>
+    </div>
+    <div class="stat-card success">
+        <i class="bi bi-graph-up" style="font-size: 2.5rem; color: #4facfe;"></i>
+        <h3>{% if performance %}{{ performance.average_marks|floatformat:0 }}{% else %}—{% endif %}</h3>
+        <p>Average Marks</p>
+    </div>
+    <div class="stat-card warning">
+        <i class="bi bi-check-circle" style="font-size: 2.5rem; color: #fa709a;"></i>
+        <h3>{% if performance %}{{ performance.attendance_percentage|floatformat:0 }}%{% else %}—{% endif %}</h3>
+        <p>Attendance</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-book"></i> Your Courses</div>
+            <div class="card-body">
+                {% if courses %}
+                    <ul class="list-group">
+                        {% for course in courses %}
+                            <li class="list-group-item">
+                                <strong>{{ course.code }}</strong> - {{ course.name }}<br>
+                                <small class="text-muted">Teacher: {{ course.teacher }}</small>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">No courses enrolled</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-calendar"></i> Upcoming Exams</div>
+            <div class="card-body">
+                {% if upcoming_exams %}
+                    <ul class="list-group">
+                        {% for exam in upcoming_exams %}
+                            <li class="list-group-item">
+                                <strong>{{ exam.course.code }}</strong> - {{ exam.get_exam_type_display }}<br>
+                                <small class="text-muted">{{ exam.exam_date }} at {{ exam.exam_time }}</small>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">No upcoming exams</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <a href="{% url 'parent-performance' %}" class="card h-100 text-decoration-none">
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem; text-align: center;">
+                <i class="bi bi-graph-up" style="font-size: 3rem; display: block; margin-bottom: 1rem;"></i>
+                <h5>View Performance Report</h5>
+                <p style="margin: 0; opacity: 0.9;">Check your marks and attendance</p>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

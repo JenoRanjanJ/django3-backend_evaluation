@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Courses - School Management{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h1><i class="bi bi-book"></i> Courses Management</h1>
+    <p>Manage all courses in the system</p>
+</div>
+
+<div class="text-end mb-4">
+    <a href="{% url 'course-create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add New Course
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if courses %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Teacher</th>
+                            <th>Credits</th>
+                            <th>Students</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                            <tr>
+                                <td><strong>{{ course.code }}</strong></td>
+                                <td>{{ course.name }}</td>
+                                <td>{{ course.teacher }}</td>
+                                <td><span class="badge badge-gradient-primary">{{ course.credits }}</span></td>
+                                <td>{{ course.students.count }}/{{ course.max_students }}</td>
+                                <td>
+                                    <a href="{% url 'course-detail' course.id %}" class="btn btn-sm btn-info">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">No courses found</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

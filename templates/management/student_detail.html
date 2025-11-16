@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ student.roll_number }} - Student Details{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h1><i class="bi bi-person-badge"></i> {{ student.user.first_name }} {{ student.user.last_name }}</h1>
+    <p>Roll Number: {{ student.roll_number }}</p>
+</div>
+
+<div class="row">
+    <!-- Student Info -->
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-person-vcard"></i> Student Information
+            </div>
+            <div class="card-body">
+                {% if student.profile_image %}
+                    <img src="{{ student.profile_image.url }}" class="img-fluid rounded mb-3" alt="{{ student.user.first_name }}">
+                {% else %}
+                    <div class="bg-light rounded p-5 text-center mb-3">
+                        <i class="bi bi-person-circle" style="font-size: 4rem; color: #667eea;"></i>
+                    </div>
+                {% endif %}
+                <dl>
+                    <dt class="text-muted">Email</dt>
+                    <dd>{{ student.user.email }}</dd>
+                    
+                    <dt class="text-muted">Phone</dt>
+                    <dd>{{ student.phone }}</dd>
+                    
+                    <dt class="text-muted">Gender</dt>
+                    <dd>{{ student.get_gender_display }}</dd>
+                    
+                    <dt class="text-muted">Date of Birth</dt>
+                    <dd>{{ student.date_of_birth }}</dd>
+                    
+                    <dt class="text-muted">Address</dt>
+                    <dd>{{ student.address }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance & Stats -->
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-graph-up"></i> Performance
+            </div>
+            <div class="card-body">
+                {% if performance %}
+                    <div class="text-center mb-3">
+                        <h3 class="gradient-text">{{ performance.overall_grade }}</h3>
+                        <p class="text-muted">Overall Grade</p>
+                    </div>
+                    <dl>
+                        <dt class="text-muted">Average Marks</dt>
+                        <dd>
+                            <strong>{{ performance.average_marks|floatformat:2 }}/100</strong>
+                            <div class="progress mt-2" style="height: 8px;">
+                                <div class="progress-bar" role="progressbar" 
+                                     style="width: {{ performance.average_marks }}%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);"></div>
+                            </div>
+                        </dd>
+                        
+                        <dt class="text-muted mt-3">Attendance</dt>
+                        <dd>
+                            <strong>{{ performance.attendance_percentage|floatformat:1 }}%</strong>
+                            <div class="progress mt-2" style="height: 8px;">
+                                <div class="progress-bar bg-success" role="progressbar" 
+                                     style="width: {{ performance.attendance_percentage }}%;"></div>
+                            </div>
+                        </dd>
+                    </dl>
+                {% else %}
+                    <p class="text-muted">No performance data yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Parent Info -->
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-person-check"></i> Parent Information
+            </div>
+            <div class="card-body">
+                <dl>
+                    <dt class="text-muted">Parent Name</dt>
+                    <dd>{{ student.parent_name }}</dd>
+                    
+                    <dt class="text-muted">Parent Email</dt>
+                    <dd>{{ student.parent_email }}</dd>
+                    
+                    <dt class="text-muted">Parent Phone</dt>
+                    <dd>{{ student.parent_phone }}</dd>
+                    
+                    <dt class="text-muted">Enrollment Date</dt>
+                    <dd>{{ student.enrollment_date }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Courses & Marks -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-book"></i> Enrolled Courses ({{ courses.count }})
+            </div>
+            <div class="card-body">
+                {% if courses %}
+                    <ul class="list-group">
+                        {% for course in courses %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ course.code }}</strong><br>
+                                    <small class="text-muted">{{ course.name }}</small>
+                                </div>
+                                <span class="badge badge-gradient-primary">{{ course.credits }} credits</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">No courses enrolled</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clipboard-check"></i> Recent Marks
+            </div>
+            <div class="card-body">
+                {% if marks %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Course</th>
+                                    <th>Exam</th>
+                                    <th>Marks</th>
+                                    <th>Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for mark in marks|slice:":10" %}
+                                    <tr>
+                                        <td>{{ mark.exam.course.code }}</td>
+                                        <td>{{ mark.exam.get_exam_type_display }}</td>
+                                        <td>{{ mark.marks_obtained }}/{{ mark.exam.max_marks }}</td>
+                                        <td>
+                                            <span class="badge" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                                {{ mark.get_grade }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if marks.count > 10 %}
+                        <a href="{% url 'marks-list' %}" class="btn btn-sm btn-primary">View All Marks</a>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">No marks entered yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance -->
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-calendar-check"></i> Attendance Records
+            </div>
+            <div class="card-body">
+                {% if attendance_records %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Course</th>
+                                    <th>Status</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in attendance_records|slice:":20" %}
+                                    <tr>
+                                        <td>{{ record.attendance_date }}</td>
+                                        <td>{{ record.course.code }}</td>
+                                        <td>
+                                            {% if record.is_present %}
+                                                <span class="badge bg-success">Present</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Absent</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ record.remarks|default:"—" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No attendance records</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-end mb-4">
+    <a href="{% url 'student-update' student.id %}" class="btn btn-warning">
+        <i class="bi bi-pencil"></i> Edit Student
+    </a>
+    <a href="{% url 'student-list' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to List
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Teacher Details - School Management{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h1><i class="bi bi-person-badge"></i> {{ teacher.user.first_name }} {{ teacher.user.last_name }}</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Teacher Information</div>
+            <div class="card-body">
+                <dl>
+                    <dt class="text-muted">Employee ID</dt>
+                    <dd>{{ teacher.employee_id }}</dd>
+                    <dt class="text-muted">Specialization</dt>
+                    <dd>{{ teacher.specialization }}</dd>
+                    <dt class="text-muted">Email</dt>
+                    <dd>{{ teacher.user.email }}</dd>
+                    <dt class="text-muted">Phone</dt>
+                    <dd>{{ teacher.phone }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Courses Taught</div>
+            <div class="card-body">
+                {% if courses %}
+                    <ul class="list-group">
+                        {% for course in courses %}
+                            <li class="list-group-item d-flex justify-content-between">
+                                <div>
+                                    <strong>{{ course.code }}</strong><br>
+                                    <small class="text-muted">{{ course.name }}</small>
+                                </div>
+                                <span class="badge badge-gradient-primary">{{ course.students.count }} students</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">No courses assigned</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Marks - School Management{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h1><i class="bi bi-clipboard-check"></i> Marks Management</h1>
+    <p>Enter and view student marks</p>
+</div>
+
+<div class="text-end mb-4">
+    <a href="{% url 'marks-bulk' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Enter Marks
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if marks %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Course</th>
+                            <th>Exam</th>
+                            <th>Marks</th>
+                            <th>Percentage</th>
+                            <th>Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mark in marks %}
+                            <tr>
+                                <td>{{ mark.student.roll_number }}</td>
+                                <td>{{ mark.exam.course.code }}</td>
+                                <td>{{ mark.exam.get_exam_type_display }}</td>
+                                <td>{{ mark.marks_obtained }}/{{ mark.exam.max_marks }}</td>
+                                <td>{{ mark.get_percentage|floatformat:1 }}%</td>
+                                <td>
+                                    <span class="badge" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                        {{ mark.get_grade }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">No marks entered yet</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
